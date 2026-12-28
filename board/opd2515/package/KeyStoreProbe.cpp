@@ -23,12 +23,13 @@ extern "C" {
 // 27.2 on 26C5035r for OpenAI Skydive / Codex Computer Use so they use AXIsProcessTrusted() rather
 // than the 27.3 Beta 2+ HIServices symbols absent from 26C5035r. Explicit `vmm-hide=...` or
 // `osver-cap=...` on the command line overrides these defaults.
-// Four switches of the drivers are on here, too; =0 on the command line switches one off:
+// Five switches of the drivers are on here, too; =0 on the command line switches one off:
 //   platform-sleep   real sleep, every part goes off in order and comes back (Opd2515Sleep.cpp). It needs the sleep hooks in UniXNU/ArmCpu;
 //                    without them the tablet refuses to sleep, as before.
 //   opd-gpu-restart  a GPU that stands still for 6 s is restarted; only the program that caused it loses its work.
 //   opd-dispidle     a still picture: the panel at 60 Hz and ten transfers a second. A touch or movement brings the full rate back at once.
 //   opd-quiet        idle pollers share one 16 ms grid.
+//   smartpa          TFA9866 closed-loop Smart PA (SpeakerBoost 7.0); fail-closed to open-loop if runtime firmware is absent.
 char PE_builtin_boot_args[] =
     "vmm-hide=bluetoothd,BlueTool,sharingd,rapportd,wifip2pd,"
     "adid,fairplayd,fairplaydeviceidentityd,akd,apsd,identityservicesd,imagent,"
@@ -37,7 +38,7 @@ char PE_builtin_boot_args[] =
     "SidecarRelay,SidecarDisplayAgent,avconferenced,callservicesd,chronod,"
     "iPhone+Mirroring "
     "osver-cap=Skydive,SkydiveHelper,SkyComputerUseService,SkyComputerUseClient,CUALockScreenGuardian"
-    " platform-sleep=1 opd-gpu-restart=1 opd-dispidle=1 opd-quiet=1";
+    " platform-sleep=1 opd-gpu-restart=1 opd-dispidle=1 opd-quiet=1 smartpa=1";
 
 volatile uint32_t native_keyevents_stage;
 volatile uint32_t native_keyevents_refused_opens;

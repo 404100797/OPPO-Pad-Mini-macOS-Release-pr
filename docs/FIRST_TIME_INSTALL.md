@@ -468,7 +468,7 @@ scp -r /tmp/opd-unlock "$TABLET:/tmp/opd-unlock"
 
 > 可选套件与进阶音频：
 > - **OplusAudioX 原厂扬声器音效（`OPDAudioX`）**：确认第 7.1 步已将 `audiox/` 拷入平板 `/Users/macos/Library/Firmware/audiox/` 后，按 **[`tools/tablet/OPDAudioX/README.md`](../tools/tablet/OPDAudioX/README.md)** 编译（`make -C tools/tablet/OPDAudioX all`）并在平板执行 `bash tools/tablet/OPDAudioX/install.sh`，即可启用 `opd-audioxd` 并在 `OPDTouchControl` → **「音效设置」** 实时切换 6 种原厂音效模式；
-> - **Smart PA 闭环功放**：确认第 7.1 步已将 `libtfadsp_sb7_0_{rx,tx}.so`、`tfa98xx.cnt`、`acdb_cal.acdb`（及可选 `tfa_cali.bin`）拷入 `/Users/macos/Library/Firmware/` 后，可在平板终端按需运行 `sudo sysctl -w kern.opd2515_smartpa=1` 热开启闭环模式，并用 `sysctl kern.opd2515_smartpa_status` 核验状态；
+> - **Smart PA 闭环功放**默认在开机时尝试启用。请按第 7.1 步部署 `libtfadsp_sb7_0_{rx,tx}.so`、`tfa98xx.cnt` 和 `acdb_cal.acdb`（`tfa_cali.bin` 可选）。在终端执行 `sysctl kern.opd2515_smartpa_status`，看到 `active=1 mode=closed-loop-64fs` 即表示闭环已启用。若等待 45 秒后固件或传感器仍未就绪，或等待期间进入休眠，系统放弃本次自动尝试。休眠后恢复开环。可用 `sudo sysctl -w kern.opd2515_smartpa=1` 手动开启，设为 `0` 关闭。自动切换过程中若返回 `EBUSY`，请稍后重试。若需禁用开机自动尝试，可在启动参数中指定 `smartpa=0`。
 > - **其他可选套件**：OPPO Pencil 3 用户可安装 `releases/companion/OPDPenBridge-kit.tar.zst`；需要 Rime 雾凇拼音输入法可在本地运行 `bash tools/tablet/OPDInputMethod/build_and_install.sh`。
 
 重启一次（使用普通 `bash scripts/boot_macos.sh`，**不带 `--init-data`**）后，在平板终端运行 `~/bin/opd-hw-check --doctor`，预期返回 `Result: HEALTHY`！
