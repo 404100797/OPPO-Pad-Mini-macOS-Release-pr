@@ -1994,8 +1994,10 @@ final class OPDKeyboardController: ObservableObject, OPDKeyboardViewDelegate, OP
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.floatingOrigin = nil
-                self.floatingResizeSession.reset()
+                // Cancel active gestures BEFORE resetting the session so the cancelled
+                // callback restores the pre-drag floatingWidth (e.g. 420 pt instead of 500 pt).
                 self.keyView.cancelActiveFloatingGestures()
+                self.floatingResizeSession.reset()
                 if self.isVisible {
                     self.relayoutPanel(animated: false)
                 }

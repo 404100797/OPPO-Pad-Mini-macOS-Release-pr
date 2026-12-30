@@ -945,6 +945,22 @@ func runAll() {
     let blTick = session.step(currentFrame: startFloat, totalDeltaScreen: CGPoint(x: -40, y: 0), corner: .bottomLeft, in: desktopScr, ended: true, cancelled: false)
     check(blTick.width == 460 && !session.isActive, "OPDFloatingResizeSession bottomLeft commit failed: \(blTick)")
 
+    // Screen-change ordering regression: cancel BEFORE reset restores original 420pt;
+    // reset BEFORE cancel loses startFrame and keeps the 500pt preview width.
+    var orderSession = OPDFloatingResizeSession()
+    let preview500 = orderSession.step(currentFrame: startFloat, totalDeltaScreen: CGPoint(x: 80, y: 0), corner: .bottomRight, in: desktopScr, ended: false, cancelled: false)
+    check(preview500.width == 500, "Precondition: live drag preview should be 500pt")
+    let restoredFirst = orderSession.step(currentFrame: preview500, totalDeltaScreen: CGPoint(x: 80, y: 0), corner: .bottomRight, in: desktopScr, ended: true, cancelled: true)
+    orderSession.reset()
+    check(restoredFirst.width == 420 && !orderSession.isActive,
+          "Cancel before reset must restore original 420pt width, got \(restoredFirst.width)")
+    var badOrderSession = OPDFloatingResizeSession()
+    let badPreview = badOrderSession.step(currentFrame: startFloat, totalDeltaScreen: CGPoint(x: 80, y: 0), corner: .bottomRight, in: desktopScr, ended: false, cancelled: false)
+    badOrderSession.reset()
+    let afterResetCancel = badOrderSession.step(currentFrame: badPreview, totalDeltaScreen: CGPoint(x: 80, y: 0), corner: .bottomRight, in: desktopScr, ended: true, cancelled: true)
+    check(afterResetCancel.width == 500,
+          "Reset before cancel documents why order matters: returns preview width 500pt, got \(afterResetCancel.width)")
+
     // Continuity & monotonicity check across diagonal sweep (regression for 2.33x branch jump)
     var prevW = OPDKeyboardGeometry.resizedFloatingFrame(
         startFrame: startFloat, deltaScreen: CGPoint(x: -100, y: -100), corner: .bottomRight, in: desktopScr
